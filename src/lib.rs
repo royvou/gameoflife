@@ -30,6 +30,11 @@ pub fn run() -> AppExit {
                 primary_window: Some(Window {
                     title: "Game of Life".into(),
                     resolution: UVec2::new(1600, 1000).into(),
+                    // On the web, draw into the page's canvas and follow its size.
+                    #[cfg(target_arch = "wasm32")]
+                    canvas: Some("#game".into()),
+                    #[cfg(target_arch = "wasm32")]
+                    fit_canvas_to_parent: true,
                     ..default()
                 }),
                 ..default()

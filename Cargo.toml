@@ -30,6 +30,11 @@ bytemuck = { version = "1.25.2", features = ["derive"] }
 # by the frame encoder so the app and the GPU tests run identical command code.
 wgpu = "30"
 
+# Web build: the simulation needs compute shaders, so it runs on WebGPU only.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+bevy = { version = "0.20.1", default-features = false, features = ["webgpu"] }
+web-sys = { version = "0.3.107", features = ["Location", "UrlSearchParams", "Window"] }
+
 [dev-dependencies]
 pollster = "1.0.3"
 
@@ -49,3 +54,11 @@ inherits = "release"
 lto = "thin"
 codegen-units = 1
 
+# Web builds (used by Trunk, see index.html): optimise for download size.
+# The simulation runs on the GPU, so smaller CPU code costs nothing visible.
+[profile.web]
+inherits = "release"
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = "debuginfo"

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Game of Life</title>
+    <link data-trunk rel="icon" href="assets/icon.svg" />
+    <link data-trunk rel="rust" data-bin="gameoflife" data-cargo-profile="web" data-wasm-opt="z" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #0b0d12;
+        color: #e5e7eb;
+        font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, sans-serif;
+      }
+      #game {
+        display: block;
+        width: 100%;
+        height: 100%;
+        outline: none;
+      }
+      #notice {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        text-align: center;
+        pointer-events: none;
+      }
+      #notice[hidden] {
+        display: none;
+      }
+      #notice p {
+        max-width: 32rem;
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="game" tabindex="0"></canvas>
+    <div id="notice"><p>Loading…</p></div>
+    <script>
+      // The simulation runs in compute shaders, which need WebGPU.
+      const notice = document.getElementById("notice");
+      if (!navigator.gpu) {
+        notice.firstElementChild.textContent =
+          "This page needs WebGPU, which your browser doesn't provide. " +
+          "Try a recent version of Chrome, Edge or Safari, or Firefox 141+.";
+      } else {
+        // Hide the notice once Bevy has sized the canvas (its default is 300 wide).
+        const canvas = document.getElementById("game");
+        const waitForApp = () =>
+          canvas.width !== 300 ? (notice.hidden = true) : requestAnimationFrame(waitForApp);
+        waitForApp();
+      }
+    </script>
+  </body>
+</html>

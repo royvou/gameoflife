@@ -299,26 +299,40 @@ pub fn fresh_board(
     ));
 }
 
-/// `GOL_PATTERN=<library name>` starts on a fresh board with that pattern.
+/// Starts on a fresh board with a library pattern, chosen by name with
+/// `GOL_PATTERN=<name>` on desktop or `?pattern=<name>` in the web page URL.
 fn startup_pattern(
     mut frame: ResMut<SimFrame>,
     grid: Res<GridBuffers>,
     mut tools: ResMut<Tools>,
     mut camera: ResMut<CameraRequest>,
 ) {
-    #[cfg(not(target_arch = "wasm32"))]
-    if let Ok(name) = std::env::var("GOL_PATTERN") {
-        match LIBRARY
-            .iter()
-            .position(|e| e.name.eq_ignore_ascii_case(name.trim()))
-        {
-            Some(i) => {
-                tools.select(i);
-                fresh_board(&mut frame, &grid, &tools, &mut camera);
-            }
-            None => warn!("GOL_PATTERN: no library pattern named {name:?}"),
+    let Some(name) = requested_pattern() else {
+        return;
+    };
+    match LIBRARY
+        .iter()
+        .position(|e| e.name.eq_ignore_ascii_case(name.trim()))
+    {
+        Some(i) => {
+            tools.select(i);
+            fresh_board(&mut frame, &grid, &tools, &mut camera);
         }
+        None => warn!("No library pattern named {name:?}"),
     }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn requested_pattern() -> Option<String> {
+    std::env::var("GOL_PATTERN").ok()
+}
+
+#[cfg(target_arch = "wasm32")]
+fn requested_pattern() -> Option<String> {
+    let search = web_sys::window()?.location().search().ok()?;
+    web_sys::UrlSearchParams::new_with_str(&search)
+        .ok()?
+        .get("pattern")
 }
 
 /// Board cell indices covered by `pattern` centred on `cell` (clipped to the board).
