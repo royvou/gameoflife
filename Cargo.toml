@@ -5,6 +5,10 @@ edition = "2024"
 rust-version = "1.95"
 description = "GPU-accelerated Conway's Game of Life built on Bevy"
 license = "MIT OR Apache-2.0"
+repository = "https://github.com/royvou/gameoflife"
+readme = "README.md"
+keywords = ["game-of-life", "cellular-automata", "bevy", "gpu", "webgpu"]
+categories = ["games", "simulation", "graphics"]
 
 [dependencies]
 # Only what the app uses (2D rendering, window, logging, PNG screenshots): no
@@ -30,6 +34,10 @@ bytemuck = { version = "1.25.2", features = ["derive"] }
 # by the frame encoder so the app and the GPU tests run identical command code.
 wgpu = "30"
 
+# Desktop: the window icon is set through winit (the version Bevy uses).
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+winit = { version = "0.30.13", default-features = false }
+
 # Web build: the simulation needs compute shaders, so it runs on WebGPU only.
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 bevy = { version = "0.20.1", default-features = false, features = ["webgpu"] }
@@ -37,6 +45,10 @@ web-sys = { version = "0.3.107", features = ["Location", "UrlSearchParams", "Win
 
 [dev-dependencies]
 pollster = "1.0.3"
+
+# Embeds the icon and version info in the Windows executable (build.rs).
+[build-dependencies]
+winresource = "0.1"
 
 # Keep our own code quick to compile in debug builds while optimising
 # dependencies (Bevy is very slow at opt-level 0).

@@ -10,6 +10,8 @@ pub mod library;
 pub mod patterns;
 pub mod rules;
 
+#[cfg(not(target_arch = "wasm32"))]
+mod app_icon;
 mod capture;
 mod input;
 mod render;
@@ -18,6 +20,9 @@ mod ui;
 
 use bevy::{diagnostic::FrameTimeDiagnosticsPlugin, prelude::*};
 use bevy_egui::EguiPlugin;
+
+/// Reverse-DNS application ID, shared with the Linux desktop entry and metainfo.
+pub const APP_ID: &str = "io.github.royvou.gameoflife";
 
 /// WGSL source of the simulation kernels, exposed for the GPU test.
 pub const LIFE_SHADER: &str = include_str!("shaders/life.wesl");
@@ -29,6 +34,8 @@ pub fn run() -> AppExit {
             DefaultPlugins.set(WindowPlugin {
                 primary_window: Some(Window {
                     title: "Game of Life".into(),
+                    // Wayland app ID and X11 WM_CLASS: matches the Linux .desktop entry.
+                    name: Some(APP_ID.into()),
                     resolution: UVec2::new(1600, 1000).into(),
                     // On the web, draw into the page's canvas and follow its size.
                     #[cfg(target_arch = "wasm32")]
@@ -47,5 +54,14 @@ pub fn run() -> AppExit {
             ui::UiPlugin,
             capture::CapturePlugin,
         ))
+        .add_plugins(desktop_plugins)
         .run()
+}
+
+/// Plugins that only exist on desktop.
+fn desktop_plugins(app: &mut App) {
+    #[cfg(not(target_arch = "wasm32"))]
+    app.add_plugins(app_icon::AppIconPlugin);
+    #[cfg(target_arch = "wasm32")]
+    let _ = app;
 }

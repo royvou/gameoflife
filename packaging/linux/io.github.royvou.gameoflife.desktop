@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Game of Life
+GenericName=Cellular Automaton
+Comment=GPU-accelerated Conway's Game of Life and other Life-like rules
+Exec=gameoflife
+Icon=io.github.royvou.gameoflife
+Terminal=false
+Categories=Game;Simulation;Education;Science;
+Keywords=life;conway;cellular;automaton;simulation;gpu;
+StartupWMClass=io.github.royvou.gameoflife
