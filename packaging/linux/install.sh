@@ -2,14 +2,21 @@
 # Installs Game of Life for the current user (or system-wide with
 # PREFIX=/usr/local and sudo): the binary, desktop entry, icons and metainfo.
 #
-#   cargo build --profile dist
-#   packaging/linux/install.sh
+#   packaging/linux/install.sh          (from a release archive, or
+#                                       after cargo build --profile dist)
 set -eu
 
 APP_ID=io.github.royvou.gameoflife
 PREFIX=${PREFIX:-"$HOME/.local"}
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-BIN=${BIN:-"$ROOT/target/dist/gameoflife"}
+# A release archive has the binary at its root; a checkout has a dist build.
+if [ -z "${BIN:-}" ]; then
+    if [ -x "$ROOT/gameoflife" ]; then
+        BIN="$ROOT/gameoflife"
+    else
+        BIN="$ROOT/target/dist/gameoflife"
+    fi
+fi
 
 if [ ! -x "$BIN" ]; then
     echo "No binary at $BIN; build it with: cargo build --profile dist" >&2
