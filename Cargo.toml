@@ -1,0 +1,34 @@
+[package]
+name = "gameoflife"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+description = "GPU-accelerated Conway's Game of Life built on Bevy"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+bevy = "0.20.1"
+bevy_egui = "0.43.2"
+bytemuck = { version = "1.25.2", features = ["derive"] }
+# Same version Bevy 0.20 uses internally (shared, not duplicated). Used directly
+# by the frame encoder so the app and the GPU tests run identical command code.
+wgpu = "30"
+
+[dev-dependencies]
+pollster = "1.0.3"
+
+# Keep our own code quick to compile in debug builds while optimising
+# dependencies (Bevy is very slow at opt-level 0).
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+# Shipping builds (`cargo build --profile dist`): whole-program optimisation.
+# Much slower to rebuild than `--release`; the simulation runs on the GPU, so
+# it only makes the CPU side (UI, input) a little faster and the binary smaller.
+[profile.dist]
+inherits = "release"
+lto = "thin"
+codegen-units = 1
