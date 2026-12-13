@@ -60,6 +60,36 @@ After the first build, `--release` rebuilds in seconds. For a shipping build
 with whole-program optimisation (slow to build), use
 `cargo build --profile dist`; the binary lands in `target/dist/`.
 
+### Web
+
+The web build runs on WebGPU (recent Chrome, Edge or Safari, or Firefox 141+).
+There is no WebGL fallback, because the simulation needs compute shaders.
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo install --locked trunk
+trunk serve --release        # http://127.0.0.1:8080
+trunk build --release        # static site in dist/
+```
+
+The `web` Cargo profile optimises for size: the bundle is about 18 MB, or
+about 4.6 MB with brotli. Add `?pattern=Gosper glider gun` (any library
+pattern name) to the URL to start with that pattern. On the web, F12
+screenshots are downloaded, and dropping `.rle` files is not supported (paste
+the RLE text instead).
+
+### Desktop packaging
+
+- **Windows**: `build.rs` embeds the icon and version information
+  (product name, version, license) in `gameoflife.exe`. Release builds don't
+  open a console window.
+- **Linux**: `packaging/linux` has a desktop entry, AppStream metainfo and
+  `install.sh`, which installs the `dist` binary, the desktop entry and the
+  icons to `~/.local` (or `PREFIX=/usr/local`). The window's app ID,
+  `io.github.royvou.gameoflife`, matches the desktop entry.
+- Icons: `assets/icon.svg` is the source; `assets/icons/` holds the PNG sizes
+  and the Windows `.ico` rendered from it.
+
 ## Controls
 
 | Input | Action |
@@ -111,6 +141,7 @@ and indirect dispatch per frame from the last active-tile count
 | `src/shaders/life.wesl` | Compute kernels: step (ages / bits / blocked bits), randomize, paint, count, convert |
 | `src/render.rs`, `src/shaders/grid.wesl` | Board material and fragment shader |
 | `src/input.rs` | Camera and editing tools |
+| `src/app_icon.rs`, `build.rs` | Window icon; Windows executable icon and version info |
 | `src/ui.rs` | egui control panel |
 | `src/rules.rs`, `src/patterns.rs` | Rule parsing, RLE format |
 | `src/library.rs` | Built-in pattern library, with behaviour tests |
@@ -165,8 +196,3 @@ and letting idle ones exit early beats the extra `plan` pass per step.
 Temporal blocking saves memory traffic but repeats about 40% of the work at
 block edges. Large dense boards fit in this GPU's cache and are compute-bound,
 so it only pays off when the active work is small.
-
-## Roadmap
-
-- Web build (WASM + WebGPU). The code avoids threads and file-system access
-  on that path, and the shaders are embedded in the binary.
